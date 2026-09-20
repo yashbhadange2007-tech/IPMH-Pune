@@ -272,6 +272,10 @@
       <h1>Say it <em>your way</em></h1>
       <p class="sub">Optional — but one line in your own voice is worth more to the next patient than anything we can suggest.</p>
       <div class="field">
+        <label class="lbl" for="nameText">Your name</label>
+        <input type="text" id="nameText" maxlength="60" autocomplete="name" placeholder="The name you want on the review">
+      </div>
+      <div class="field">
         <label class="lbl" for="sessText">How many sessions or days of treatment?</label>
         <input type="text" id="sessText" maxlength="80" placeholder="e.g. 8 sessions over 3 weeks">
       </div>
@@ -374,7 +378,7 @@
 (function(){
   "use strict";
 
-  var state = { rating:0, tier:0, treatment:null, chips:[], improve:"", free:"", doc:"", sess:"", seed:0, traits:[] };
+  var state = { rating:0, tier:0, treatment:null, chips:[], improve:"", free:"", doc:"", sess:"", seed:0, traits:[], name:"" };
   var el = function(id){ return document.getElementById(id); };
 
   /* pseudo-random pick that changes on every "Reword" */
@@ -393,8 +397,11 @@
   function longDoc(v){ return v.indexOf(",") > -1 || v.split(" ").length > 4; }
   /* a bare number means sessions; anything else is used as the patient wrote it */
   function sessionText(v){ v = tidy(v); return /^\d+$/.test(v) ? v + " sessions" : v; }
-  /* just the name part, for shielding from the translator */
-  function docToken(v){ return docName(v).split(",")[0].trim(); }
+  /* the patient’s own name, as they typed it, capitalised */
+  function patientName(){
+    var n = tidy(state.name);
+    return n ? n.charAt(0).toUpperCase() + n.slice(1) : "";
+  }
 
   /* ---------- navigation ---------- */
   var ORDER = ["s0","s1","s2","s3","s4","s5"];
@@ -422,8 +429,8 @@
   });
 
   function reset(){
-    state = { rating:0, tier:0, treatment:null, chips:[], improve:"", free:"", doc:"", sess:"", seed:0, traits:[] };
-    el("freeText").value = ""; el("docText").value = ""; el("sessText").value = ""; el("draft").value = ""; el("ownDraft").value = "";
+    state = { rating:0, tier:0, treatment:null, chips:[], improve:"", free:"", doc:"", sess:"", seed:0, traits:[], name:"" };
+    el("freeText").value = ""; el("docText").value = ""; el("sessText").value = ""; el("nameText").value = ""; el("draft").value = ""; el("ownDraft").value = "";
     el("confirm").checked = false; el("copyBtn").disabled = true;
     el("rateLabel").textContent = "";
     trReset();
@@ -543,6 +550,7 @@
     state.free = el("freeText").value.trim();
     state.doc  = el("docText").value.trim();
     state.sess = el("sessText").value.trim();
+    state.name = el("nameText").value.trim();
     state.seed = 0;
     el("draft").value = build();
     el("confirm").checked = false;
@@ -620,12 +628,17 @@
     var hasOpener = true, hasCloser = true;
 
     /* Trim to a 3-5 line paragraph. What the patient selected is never
-       dropped - the generic closer goes first, then the opener. */
-    while(out.length > 5){
+       dropped - the generic closer goes first, then the opener. The
+       signature is added after trimming so it can never be the thing
+       that gets cut. */
+    var signature = patientName();
+    var cap = signature ? 4 : 5;
+    while(out.length > cap){
       if(hasCloser){ out.pop(); hasCloser = false; }
       else if(hasOpener){ out.shift(); hasOpener = false; }
       else break;
     }
+    if(signature) out.unshift("My name is " + signature + ".");
     return out.join(" ");
   }
 
@@ -729,10 +742,11 @@
 
     /* shield the doctor’s name - machine translation transliterates
        proper nouns into Devanagari and usually mangles them */
-    /* {1} is the one placeholder the translators tested leave intact;
-       XNAME1X and bracketed forms all came back transliterated */
-    var name = docToken(state.doc), tok = "{1}", payload = text, shielded = false;
-    if(name && text.split(name).length === 2){ payload = text.split(name).join(tok); shielded = true; }
+    /* Names are sent as written. Placeholder tokens were tried and are
+       worse: MyMemory transliterated XNAME1X, and on a full draft it
+       dropped {1} together with the doctor it stood for. Left alone,
+       names transliterate into Devanagari correctly - which is what a
+       Marathi or Hindi reader wants in front of them. */
 
     trBusy = true;
     el("seeTr").disabled = true;
@@ -742,24 +756,17 @@
     fetch("/api/translate", {
       method: "POST",
       headers: { "Content-Type":"application/json" },
-      body: JSON.stringify({ text: payload, target: lang })
+      body: JSON.stringify({ text: text, target: lang })
     }).then(function(r){
       if(!r.ok) throw new Error("upstream");
       return r.json();
     }).then(function(d){
       var out = d && d.translation;
       if(!out) throw new Error("empty");
-      /* the name should come back exactly once. If it did not, show the
-         translation anyway and say so - never block the view over one word */
-      var slot = /{s*1s*}/g;
-      var survived = shielded ? (out.match(slot) || []).length : 1;
-      if(shielded) out = out.replace(slot, name);
       trCache.set(key, out);
       trBusy = false;
       el("seeTr").disabled = false;
       showTranslated(out, lang);
-      el("trMsg").textContent = survived === 1 ? ""
-        : "The doctor’s name may not read correctly in this translation.";
     })["catch"](function(){
       trBusy = false;
       el("seeTr").disabled = false;

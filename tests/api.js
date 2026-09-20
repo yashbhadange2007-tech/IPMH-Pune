@@ -49,7 +49,7 @@ function call(method, body) {
 var DRAFT = "I came to IPMH Clinic with constant back pain that was affecting my daily life. " +
   "In my experience this is the best physiotherapy care I have found in Pune. " +
   "The clinic uses advanced machines that I had not seen at other places. " +
-  "{1} treated me for 8 sessions over 3 weeks, and one thing I would add: the home exercises really helped.";
+  "Dr. Payal Chavan treated me for 8 sessions over 3 weeks, and one thing I would add: the home exercises really helped.";
 
 var fails = 0, pass = 0;
 function check(name, cond, extra) {
@@ -78,8 +78,8 @@ function check(name, cond, extra) {
   check("no key set -> mymemory served it", r.body && r.body.provider === "mymemory", "provider=" + (r.body && r.body.provider));
   check("full draft came back (not one sentence)", r.body && r.body.translation && r.body.translation.length > 200,
     "len=" + (r.body && r.body.translation && r.body.translation.length));
-  check("name token survived exactly once",
-    r.body && r.body.translation && r.body.translation.split("{1}").length - 1 === 1,
+  check("chunking did not drop a sentence",
+    r.body && r.body.translation && r.body.translation.split(/[\u0964.]/).filter(function(x){ return x.trim(); }).length >= 4,
     r.body && r.body.translation);
   check("no key leaked in response", JSON.stringify(r.body).indexOf("AIza") === -1);
   if (r.body) console.log("\n  mr: " + r.body.translation + "\n");

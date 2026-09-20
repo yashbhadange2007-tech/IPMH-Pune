@@ -11,7 +11,7 @@ function check(name, fn){
 function mk(o){
   return Object.assign({
     rating:5, tier:5, treatment:"back-pain", chips:["best_physio","machines"],
-    improve:"", free:"", doc:"", sess:"", seed:0, traits:[]
+    improve:"", free:"", doc:"", sess:"", seed:0, traits:[], name:""
   }, o);
 }
 function build(o){ app.setState(mk(o)); return app.build(); }
@@ -184,6 +184,49 @@ check("patient chip content never dropped to fit traits", function(){
     ids.forEach(function(id){
       assert(LINESOF(id).some(function(l){ return out.indexOf(l) > -1; }), id + " dropped -> " + out);
     });
+  }
+});
+
+console.log("\n9. the patient's name opens the review");
+check("no name -> no signature", function(){
+  for(var i=0;i<8;i++){
+    var out = build({doc:D, seed:i});
+    assert(out.indexOf("My name is") === -1, out);
+    sane(out, "no-name-sig");
+  }
+});
+check("name always first", function(){
+  for(var i=0;i<10;i++){
+    var out = build({name:"Yash", doc:D, sess:S, free:F, seed:i});
+    assert(out.indexOf("My name is Yash.") === 0, "not first -> " + out);
+    sane(out, "sig-first");
+  }
+});
+check("lowercase input is capitalised", function(){
+  assert(build({name:"yash bhadange"}).indexOf("My name is Yash bhadange.") === 0, build({name:"yash bhadange"}));
+});
+check("trailing punctuation and spaces tidied", function(){
+  assert(build({name:"  Yash.  "}).indexOf("My name is Yash.") === 0, build({name:"  Yash.  "}));
+  assert(build({name:"Yash"}).indexOf("My name is Yash..") === -1);
+});
+check("signature survives the busiest draft", function(){
+  var ids = ["best_physio","machines","posture","back_neck"];
+  for(var i=0;i<10;i++){
+    app.setState(mk({name:"Yash", chips:ids, doc:D, sess:S, free:F,
+      traits:["friendly","caring","experienced","flexible","explains"], seed:i}));
+    var out = app.build();
+    assert(out.indexOf("My name is Yash.") === 0, "signature trimmed away -> " + out);
+    ids.forEach(function(id){
+      assert(LINESOF(id).some(function(l){ return out.indexOf(l) > -1; }), id + " dropped -> " + out);
+    });
+    sane(out, "busy-draft");
+  }
+});
+check("name only, nothing else typed", function(){
+  for(var i=0;i<6;i++){
+    var out = build({name:"Yash", seed:i});
+    assert(out.indexOf("My name is Yash.") === 0, out);
+    sane(out, "name-only");
   }
 });
 
