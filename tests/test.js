@@ -11,7 +11,7 @@ function check(name, fn){
 function mk(o){
   return Object.assign({
     rating:5, tier:5, treatment:"back-pain", chips:["best_physio","machines"],
-    improve:"", free:"", doc:"", sess:"", seed:0
+    improve:"", free:"", doc:"", sess:"", seed:0, traits:[]
   }, o);
 }
 function build(o){ app.setState(mk(o)); return app.build(); }
@@ -130,6 +130,61 @@ check("could-improve chip", function(){
 check("improve chip with nothing typed invents nothing", function(){
   var out = build({chips:["best_physio","improve_note"], improve:""});
   assert(out.indexOf("could be better") === -1, out);
+});
+
+console.log("\n8. doctor traits");
+check("nothing ticked -> no trait sentence", function(){
+  for(var i=0;i<8;i++){
+    var out = build({doc:D, seed:i});
+    assert(out.indexOf("They were") === -1 && out.indexOf("The doctor who treated me") === -1, out);
+    sane(out, "no-traits");
+  }
+});
+check("one adjective", function(){
+  var out = build({doc:D, traits:["friendly"]});
+  assert(out.indexOf("They were friendly.") > -1, out);
+  sane(out, "one-adj");
+});
+check("two adjectives joined with and", function(){
+  var out = build({doc:D, traits:["friendly","caring"]});
+  assert(out.indexOf("They were friendly and caring.") > -1, out);
+  sane(out, "two-adj");
+});
+check("three adjectives use commas then and", function(){
+  var out = build({doc:D, traits:["friendly","caring","experienced"]});
+  assert(out.indexOf("They were friendly, caring and experienced.") > -1, out);
+  sane(out, "three-adj");
+});
+check("no doctor named -> impersonal subject, still grammatical", function(){
+  var out = build({traits:["friendly","caring"]});
+  assert(out.indexOf("The doctor who treated me was friendly and caring.") > -1, out);
+  sane(out, "no-name");
+});
+check("standalone traits are full sentences", function(){
+  for(var i=0;i<10;i++){
+    var out = build({doc:D, traits:["flexible","explains"], seed:i});
+    sane(out, "standalone");
+    assert(/timings|schedule/.test(out), out);
+    assert(/asked|explained/.test(out), out);
+  }
+});
+check("all five traits together stay clean", function(){
+  for(var i=0;i<10;i++){
+    var out = build({doc:D, sess:S, free:F, chips:["best_physio","machines"], traits:["friendly","caring","experienced","flexible","explains"], seed:i});
+    sane(out, "all-five");
+    assert(out.indexOf("friendly, caring and experienced") > -1, out);
+    assert(out.indexOf(D) > -1, "doctor dropped -> " + out);
+  }
+});
+check("patient chip content never dropped to fit traits", function(){
+  var ids = ["best_physio","machines","posture","back_neck"];
+  for(var i=0;i<8;i++){
+    app.setState(mk({chips:ids, doc:D, sess:S, free:F, traits:["friendly","flexible"], seed:i}));
+    var out = app.build();
+    ids.forEach(function(id){
+      assert(LINESOF(id).some(function(l){ return out.indexOf(l) > -1; }), id + " dropped -> " + out);
+    });
+  }
 });
 
 console.log("\n--- sample output ---");

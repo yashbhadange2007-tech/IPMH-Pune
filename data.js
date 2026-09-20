@@ -263,3 +263,25 @@ const PERSONAL = {
   }
   /* H · nothing typed -> no entry, nothing emitted */
 };
+
+/* ============================================================
+   What the doctor was like. Reported traits from real patients,
+   offered as options - never assumed. Each one only reaches the
+   draft if the patient taps it.
+   Adjectives merge into one sentence; the rest stand alone.
+   ============================================================ */
+const DOC_TRAITS = [
+  { id: "friendly",    label: "Friendly",                     adj: "friendly" },
+  { id: "caring",      label: "Caring",                       adj: "caring" },
+  { id: "experienced", label: "Experienced",                  adj: "experienced" },
+  { id: "flexible",    label: "Worked around my timings",
+    lines: [
+      "When my timings did not match, they adjusted the sessions around my schedule.",
+      "They rearranged my session timings when my own schedule could not stretch."
+    ] },
+  { id: "explains",    label: "Answered my questions clearly",
+    lines: [
+      "Whatever I asked about my treatment, I got a clear answer.",
+      "They explained what they were treating and why, in a way I could follow."
+    ] }
+];
