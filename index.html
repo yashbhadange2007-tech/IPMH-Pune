@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Share Your Experience — IPMH Clinic</title>
+<meta name="description" content="Put your own experience at IPMH Clinic into words, in a draft you edit yourself before posting.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Palette taken from the IPMH logo itself: steel-teal + leaf green. */
+  :root{
+    --teal:#2E6C8A;
+    --teal-deep:#1B4E68;
+    --teal-ink:#123C52;
+    --green:#82BC42;
+    --green-deep:#5E8F28;
+    --green-text:#4E7A20;
+    --green-wash:#EFF7E4;
+    --teal-wash:#E8F1F5;
+    --ink:#14313F;
+    --body:#516670;
+    --muted:#5B6E77;
+    --bg:#F1F6F8;
+    --card:#FFFFFF;
+    --line:#DBE7EC;
+    --radius:20px;
+    --shadow:0 1px 2px rgba(20,49,63,.05), 0 8px 24px rgba(20,49,63,.06);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(820px 420px at 50% -6%, rgba(130,188,66,.13), transparent 64%),
+      radial-gradient(700px 400px at 90% 8%, rgba(46,108,138,.10), transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100dvh;
+  }
+  .wrap{
+    max-width:530px;margin:0 auto;padding:18px 20px 40px;
+    min-height:100dvh;display:flex;flex-direction:column;
+  }
+
+  /* ---- header ---- */
+  .top{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:12px 14px;box-shadow:var(--shadow);margin-bottom:8px;
+  }
+  .logo{display:block;height:44px;width:auto;max-width:230px}
+  .iconbtn{
+    width:38px;height:38px;border-radius:50%;flex:none;
+    background:var(--teal-wash);border:1px solid var(--line);color:var(--teal-deep);
+    font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:.18s;
+  }
+  .iconbtn:hover{background:#DCEAF0}
+  .byline{
+    font-size:11.5px;color:var(--muted);letter-spacing:.02em;
+    margin:0 0 18px;padding-left:4px;
+  }
+  .byline b{color:var(--teal-deep);font-weight:600}
+
+  /* ---- progress ---- */
+  .dots{display:flex;gap:5px;margin-bottom:24px}
+  .dots i{height:4px;flex:1;border-radius:99px;background:#DEE9ED;transition:.25s}
+  .dots i.on{background:linear-gradient(90deg,var(--teal),var(--green))}
+
+  /* ---- screens ---- */
+  .screen{display:none;animation:in .32s ease both}
+  .screen.active{display:block}
+  @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  main{flex:1}
+
+  h1{
+    font-family:"Poppins",sans-serif;font-weight:600;
+    letter-spacing:-.015em;font-size:29px;line-height:1.2;margin:0 0 10px;color:var(--teal-ink);
+  }
+  h1 em{font-style:normal;color:var(--green-deep)}
+  .sub{color:var(--body);font-size:14.5px;line-height:1.65;margin:0 0 26px}
+
+  /* ---- stars ---- */
+  .stars{display:flex;justify-content:center;gap:6px;margin:32px 0 16px}
+  .star{
+    background:none;border:0;padding:6px;cursor:pointer;line-height:0;border-radius:12px;
+    transition:transform .16s cubic-bezier(.34,1.56,.64,1);
+  }
+  .star svg{width:44px;height:44px;display:block}
+  .star path{fill:#E2EDF1;stroke:#CCDEE5;stroke-width:1.5;transition:.18s}
+  .star.lit path{fill:url(#g);stroke:none;filter:drop-shadow(0 4px 12px rgba(130,188,66,.4))}
+  .star.lit{transform:translateY(-3px)}
+  .star:active{transform:scale(.92)}
+  .star:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+  .ratelabel{
+    text-align:center;font-family:"Poppins",sans-serif;font-weight:500;
+    color:var(--teal-deep);font-size:14px;min-height:22px;letter-spacing:.01em;
+  }
+
+  /* ---- chips ---- */
+  .chips{display:flex;flex-wrap:wrap;gap:9px}
+  .chip{
+    background:var(--card);border:1px solid var(--line);color:var(--ink);
+    padding:12px 16px;border-radius:99px;font-size:13.5px;font-family:inherit;
+    cursor:pointer;transition:.16s;text-align:left;line-height:1.3;min-height:44px;
+    box-shadow:0 1px 2px rgba(20,49,63,.04);
+  }
+  .chip:hover{border-color:#BCD4DD;background:#FAFDFE}
+  .chip.sel{background:var(--green-wash);border-color:var(--green);color:var(--teal-ink);font-weight:500}
+  .chip.dim{opacity:.42}
+  .chip:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+  .counter{font-size:12.5px;color:var(--muted);margin:18px 0 0;letter-spacing:.01em}
+  .counter b{color:var(--green-text);font-weight:600}
+
+  /* ---- inputs ---- */
+  .field{margin-top:16px}
+  label.lbl{display:block;font-size:12.5px;color:var(--body);margin-bottom:8px;font-weight:500}
+  input[type=text],textarea{
+    width:100%;background:var(--card);border:1px solid var(--line);color:var(--ink);
+    border-radius:14px;padding:14px 16px;font-family:inherit;font-size:15px;line-height:1.65;
+    outline:none;transition:.16s;resize:vertical;
+  }
+  input::placeholder,textarea::placeholder{color:#9DAEB6}
+  input:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(46,108,138,.13)}
+  textarea{min-height:180px}
+  .hint{font-size:12px;color:var(--muted);margin-top:9px;line-height:1.6}
+
+  /* ---- draft card ---- */
+  .draftcard{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:6px;box-shadow:var(--shadow);
+  }
+  .draftcard textarea{border:0;padding:16px;box-shadow:none}
+  .draftcard textarea:focus{box-shadow:none}
+  .draftfoot{
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+    padding:4px 16px 12px;gap:4px 12px;
+  }
+  .wc{font-size:12px;color:var(--muted)}
+  .linkbtn{
+    background:none;border:0;color:var(--teal);font-family:inherit;font-size:13px;font-weight:500;
+    cursor:pointer;padding:8px 0;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  }
+  .linkbtn:hover{color:var(--teal-deep)}
+  .linkbtn:disabled{color:#9DAEB6;cursor:default}
+  .footacts{display:inline-flex;align-items:center;gap:18px}
+
+  /* ---- translation: trigger + anchored popover ---- */
+  .trwrap{position:relative;display:inline-flex}
+  .trmenu{
+    position:absolute;left:0;top:calc(100% + 8px);z-index:20;min-width:150px;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column;
+  }
+  .trmenu.up{top:auto;bottom:calc(100% + 8px)}
+  .tritem{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+    background:none;border:0;border-radius:10px;padding:9px 10px;cursor:pointer;
+    font-family:inherit;font-size:13px;line-height:1.3;color:var(--body);
+  }
+  .tritem:hover{background:var(--teal-wash)}
+  .tritem i{width:7px;height:7px;border-radius:50%;background:transparent;flex:none}
+  .tritem[aria-checked="true"]{color:var(--teal);font-weight:600}
+  .tritem[aria-checked="true"] i{background:var(--teal)}
+  .tritem:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+  .trmsg{font-size:12px;color:var(--muted);margin:10px 2px 0;line-height:1.6}
+
+  .check{
+    display:flex;gap:12px;align-items:flex-start;margin-top:16px;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:14px;cursor:pointer;
+  }
+  .check input{margin:1px 0 0;accent-color:var(--green-deep);width:17px;height:17px;flex:none}
+  .check span{font-size:13px;color:var(--body);line-height:1.55}
+
+  /* ---- buttons ---- */
+  .actions{margin-top:24px;display:flex;flex-direction:column;gap:10px}
+  .btn{
+    width:100%;padding:16px;border-radius:14px;border:0;cursor:pointer;min-height:52px;
+    font-family:"Poppins",sans-serif;font-weight:600;font-size:15px;letter-spacing:.01em;
+    transition:.18s;text-align:center;text-decoration:none;
+    display:flex;align-items:center;justify-content:center;gap:9px;
+  }
+  .btn svg{width:18px;height:18px;flex:none}
+  .btn.primary{background:linear-gradient(135deg,var(--teal),var(--teal-deep));color:#fff;box-shadow:0 6px 18px rgba(27,78,104,.24)}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.primary:disabled{background:#DEE9ED;color:#9DAEB6;cursor:not-allowed;box-shadow:none}
+  .btn.leaf{background:linear-gradient(135deg,#8FC750,#7CB53E);color:var(--ink);box-shadow:0 6px 18px rgba(94,143,40,.26)}
+  .btn.leaf:hover{filter:brightness(1.06)}
+  .btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--teal-deep)}
+  .btn.ghost:hover{border-color:#BCD4DD}
+  .back{
+    background:none;border:0;color:var(--muted);font-family:inherit;font-size:13.5px;
+    cursor:pointer;padding:12px 0;margin-top:6px;
+  }
+  .back:hover{color:var(--teal-deep)}
+
+  /* ---- done ---- */
+  .tick{
+    width:68px;height:68px;border-radius:50%;margin:26px auto 22px;
+    background:var(--green-wash);border:1px solid rgba(130,188,66,.45);
+    display:grid;place-items:center;color:var(--green-deep);font-size:30px;
+  }
+  .center{text-align:center}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  }
+
+  /* ---- persistent small print ---- */
+  .smallprint{
+    margin-top:30px;padding-top:16px;border-top:1px solid var(--line);
+    font-size:11.5px;color:var(--muted);line-height:1.65;
+  }
+  .smallprint b{color:var(--body);font-weight:500}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#A3D45F"/><stop offset="100%" stop-color="#5E8F28"/>
+  </linearGradient></defs>
+</svg>
+
+<div class="wrap">
+
+  <header class="top">
+    <img class="logo" id="logo" alt="IPMH Clinic — Institute of Physical and Mental Health, by Dr. Vinayak Dendge &amp; Team">
+    <button class="iconbtn" id="closeBtn" title="Start over" aria-label="Start over">&times;</button>
+  </header>
+  <p class="byline">Patient experience · <b>Dr. Vinayak Dendge (PT)</b> · Pune</p>
+
+  <div class="dots" id="dots" aria-hidden="true"></div>
+
+  <main>
+
+    <!-- 0 · RATING -->
+    <section class="screen active" id="s0">
+      <h1>How's your body <em>feeling now?</em></h1>
+      <p class="sub">Tap the stars that honestly match how your treatment went. Whatever you choose, we will take it seriously.</p>
+      <div class="stars" id="stars"></div>
+      <div class="ratelabel" id="rateLabel"></div>
+    </section>
+
+    <!-- 1 · TREATMENT -->
+    <section class="screen" id="s1">
+      <h1>What brought <em>you in?</em></h1>
+      <p class="sub">Pick the treatment that best matches your visit.</p>
+      <div class="chips" id="treatChips"></div>
+      <button class="back" data-back="0">← Back</button>
+    </section>
+
+    <!-- 2 · CHIPS -->
+    <section class="screen" id="s2">
+      <h1 id="chipTitle">What made the difference?</h1>
+      <p class="sub">Choose 2 to 4 things that were actually true for your visit. Only what you pick goes into the draft.</p>
+      <div class="chips" id="expChips"></div>
+      <div id="chipExtras"></div>
+      <p class="counter"><b id="chipCount">0</b> of 4 chosen · pick at least 2</p>
+      <div class="actions">
+        <button class="btn primary" id="toDetail" disabled>Continue</button>
+      </div>
+      <button class="back" data-back="1">← Back</button>
+    </section>
+
+    <!-- 3 · OPTIONAL DETAIL -->
+    <section class="screen" id="s3">
+      <h1>Say it <em>your way</em></h1>
+      <p class="sub">Optional — but one line in your own voice is worth more to the next patient than anything we can suggest.</p>
+      <div class="field">
+        <label class="lbl" for="sessText">How many sessions or days of treatment?</label>
+        <input type="text" id="sessText" maxlength="80" placeholder="e.g. 8 sessions over 3 weeks">
+      </div>
+      <div class="field">
+        <label class="lbl" for="freeText">Anything specific you want to mention?</label>
+        <input type="text" id="freeText" maxlength="180" placeholder="e.g. the home exercises really helped">
+      </div>
+      <div class="field">
+        <label class="lbl" for="docText">Which doctor treated you?</label>
+        <input type="text" id="docText" maxlength="180" placeholder="Their name, and how they were with you">
+        <p class="hint">Naming the doctor who treated you helps the next patient know who to ask for. All three fields are optional — you can still edit everything on the next screen.</p>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="toDraft">Build my draft</button>
+      </div>
+      <button class="back" data-back="2">← Back</button>
+    </section>
+
+    <!-- 4 · DRAFT -->
+    <section class="screen" id="s4">
+      <h1>Make it sound <em>like you</em></h1>
+      <p class="sub">This draft is built only from what you selected. Read it, change whatever is not quite right, and it becomes yours.</p>
+      <div class="draftcard">
+        <textarea id="draft" spellcheck="true" aria-label="Your editable review draft"></textarea>
+        <div class="draftfoot">
+          <span class="wc" id="wc"></span>
+          <span class="footacts">
+            <span class="trwrap">
+              <button class="linkbtn" id="seeTr" aria-haspopup="menu" aria-expanded="false">See translation</button>
+              <div class="trmenu" id="trMenu" role="menu" aria-label="Read the draft in" hidden>
+                <button class="tritem" type="button" role="menuitemradio" aria-checked="true" data-lang="en"><i aria-hidden="true"></i>English</button>
+                <button class="tritem" type="button" role="menuitemradio" aria-checked="false" data-lang="mr"><i aria-hidden="true"></i>मराठी</button>
+                <button class="tritem" type="button" role="menuitemradio" aria-checked="false" data-lang="hi"><i aria-hidden="true"></i>हिंदी</button>
+              </div>
+            </span>
+            <button class="linkbtn" id="regen">↻ Reword this</button>
+          </span>
+        </div>
+      </div>
+      <p class="trmsg" id="trMsg"></p>
+      <label class="check">
+        <input type="checkbox" id="confirm">
+        <span>I have read this draft and it reflects my own visit to IPMH Clinic, in my own words.</span>
+      </label>
+      <div class="actions">
+        <button class="btn primary" id="copyBtn" disabled>Copy review</button>
+      </div>
+      <button class="back" data-back="2">← Change my selections</button>
+    </section>
+
+    <!-- 5 · COPIED -->
+    <section class="screen center" id="s5">
+      <div class="tick">✓</div>
+      <h1 style="text-align:center">Ready <em>to post</em></h1>
+      <p class="sub" style="text-align:center">Your words are copied. Make sure it reflects your own experience, then paste it on Google Maps.</p>
+      <p class="trmsg" id="copyNote" style="text-align:center" hidden>The English draft is what was copied — the translation was for reading only.</p>
+      <div class="actions">
+        <a class="btn leaf" id="gmapsLink" href="#" target="_blank" rel="noopener">Open Google Maps</a>
+        <button class="btn ghost" data-back="4">Back to my draft</button>
+      </div>
+    </section>
+
+    <!-- 6 · 1-3 STARS · MAKE IT RIGHT -->
+    <section class="screen" id="s6">
+      <h1>Let's make <em>this right</em></h1>
+      <p class="sub">Thank you for being straight with us — that is far more useful than a polite rating. Tell Dr. Dendge what did not work and we will look at it properly. No form, no wait: it goes straight to the clinic.</p>
+      <div class="draftcard">
+        <textarea id="ownDraft" spellcheck="true" placeholder="What went wrong, and what would have made it better?" aria-label="Tell the clinic what went wrong"></textarea>
+      </div>
+      <div class="actions">
+        <button class="btn leaf" id="sendWa">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18a8 8 0 01-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 20zm4.4-5.9c-.2-.1-1.4-.7-1.7-.8s-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.6 6.6 0 01-3.2-2.8c-.2-.4.2-.4.6-1.2.1-.1 0-.3 0-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5a1 1 0 00-.7.3c-.7.7-.9 1.7-.5 2.7a11 11 0 004.1 4.4c1.6.8 2.3.9 3.1.8.5-.1 1.4-.6 1.6-1.2s.2-1 .1-1.1z"/></svg>
+          Send to the clinic on WhatsApp
+        </button>
+        <a class="btn ghost" id="callLink" href="#">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 013 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>
+          <span id="callText">Call the clinic</span>
+        </a>
+      </div>
+      <div><button class="back" data-back="0">← Back to the stars</button></div>
+    </section>
+
+  </main>
+
+  <p class="smallprint">
+    <b>This tool helps you put your real experience into words.</b>
+    Please edit the draft so it reflects your own visit before posting. Nothing is sent anywhere —
+    everything here stays on your phone until you send or paste it yourself.
+  </p>
+
+</div>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  var state = { rating:0, tier:0, treatment:null, chips:[], improve:"", free:"", doc:"", sess:"", seed:0 };
+  var el = function(id){ return document.getElementById(id); };
+
+  /* pseudo-random pick that changes on every "Reword" */
+  function pick(arr, salt){
+    if(!arr || !arr.length) return "";
+    var i = (Math.floor(Math.random()*997) + state.seed*7 + (salt||0)) % arr.length;
+    return arr[i];
+  }
+
+  /* ---------- the patient's own words, cleaned but never rewritten ---------- */
+  function tidy(v){ return (v || "").replace(/\s+/g," ").trim().replace(/[.,;:\s]+$/,""); }
+  /* "Dr. Payal" / "Doctor Payal" -> "Payal", so templates never print "Dr. Dr." */
+  function docName(v){ return tidy(v).replace(/^(dr\.?|doctor)\s+/i, ""); }
+  /* a value carrying a description, not just a name, needs a template that
+     lets it run to the end of a sentence */
+  function longDoc(v){ return v.indexOf(",") > -1 || v.split(" ").length > 4; }
+  /* a bare number means sessions; anything else is used as the patient wrote it */
+  function sessionText(v){ v = tidy(v); return /^\d+$/.test(v) ? v + " sessions" : v; }
+  /* just the name part, for shielding from the translator */
+  function docToken(v){ return docName(v).split(",")[0].trim(); }
+
+  /* ---------- navigation ---------- */
+  var ORDER = ["s0","s1","s2","s3","s4","s5"];
+  function show(i){
+    var id = typeof i === "number" ? ORDER[i] : i;
+    Array.prototype.forEach.call(document.querySelectorAll(".screen"), function(s){
+      s.classList.toggle("active", s.id === id);
+    });
+    var step = ORDER.indexOf(id);
+    Array.prototype.forEach.call(el("dots").children, function(d, n){
+      d.classList.toggle("on", step >= 0 && n <= Math.min(step,4));
+    });
+    window.scrollTo(0,0);
+  }
+  for(var d=0; d<5; d++){ el("dots").appendChild(document.createElement("i")); }
+
+  document.addEventListener("click", function(e){
+    var b = e.target.closest("[data-back]");
+    if(b) show(parseInt(b.getAttribute("data-back"),10));
+  });
+
+  el("closeBtn").addEventListener("click", function(){
+    if(state.rating && !confirm("Start over?")) return;
+    reset();
+  });
+
+  function reset(){
+    state = { rating:0, tier:0, treatment:null, chips:[], improve:"", free:"", doc:"", sess:"", seed:0 };
+    el("freeText").value = ""; el("docText").value = ""; el("sessText").value = ""; el("draft").value = ""; el("ownDraft").value = "";
+    el("confirm").checked = false; el("copyBtn").disabled = true;
+    el("rateLabel").textContent = "";
+    trReset();
+    renderStars(); renderTreatments();
+    show(0);
+  }
+
+  /* ---------- stars ---------- */
+  var STAR_PATH = "M12 2.6l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.7 6.1 20.8l1.2-6.6L2.5 9.6l6.6-.9z";
+  var LABELS = { 1:"Not good at all", 2:"Below what I hoped", 3:"It was okay", 4:"Good", 5:"Excellent" };
+
+  function renderStars(){
+    var box = el("stars"); box.innerHTML = "";
+    for(var n=1; n<=5; n++){
+      (function(n){
+        var b = document.createElement("button");
+        b.className = "star" + (n <= state.rating ? " lit" : "");
+        b.type = "button";
+        b.setAttribute("aria-label", n + " star" + (n>1?"s":""));
+        b.innerHTML = '<svg viewBox="0 0 24 24"><path d="'+STAR_PATH+'"/></svg>';
+        b.addEventListener("click", function(){ setRating(n); });
+        box.appendChild(b);
+      })(n);
+    }
+  }
+
+  /* 4 and 5 stars build a draft. 1-3 go to the clinic, not to Google. */
+  function setRating(n){
+    state.rating = n;
+    state.tier = n >= 5 ? 5 : 4;
+    state.chips = []; state.improve = "";
+    renderStars();
+    el("rateLabel").textContent = LABELS[n];
+    setTimeout(function(){
+      if(n <= 3){ show("s6"); return; }
+      renderTreatments();
+      show(1);
+    }, 380);
+  }
+
+  /* ---------- treatments ---------- */
+  function renderTreatments(){
+    var box = el("treatChips"); box.innerHTML = "";
+    TREATMENTS.forEach(function(t){
+      var b = document.createElement("button");
+      b.className = "chip" + (state.treatment === t.id ? " sel" : "");
+      b.type = "button"; b.textContent = t.label;
+      b.addEventListener("click", function(){
+        state.treatment = t.id;
+        state.chips = []; state.improve = "";
+        renderTreatments(); renderExpChips();
+        el("chipTitle").textContent = TIER_HEADINGS[state.tier];
+        setTimeout(function(){ show(2); }, 160);
+      });
+      box.appendChild(b);
+    });
+  }
+
+  /* ---------- experience chips ---------- */
+  function renderExpChips(){
+    var box = el("expChips"); box.innerHTML = "";
+    var list = CHIPS;
+    list.forEach(function(c){
+      var on = state.chips.indexOf(c.id) > -1;
+      var full = state.chips.length >= 4 && !on;
+      var b = document.createElement("button");
+      b.className = "chip" + (on ? " sel" : "") + (full ? " dim" : "");
+      b.type = "button"; b.textContent = c.label;
+      b.addEventListener("click", function(){
+        var i = state.chips.indexOf(c.id);
+        if(i > -1) state.chips.splice(i,1);
+        else if(state.chips.length < 4) state.chips.push(c.id);
+        renderExpChips();
+      });
+      box.appendChild(b);
+    });
+    renderExtras(list);
+    el("chipCount").textContent = state.chips.length;
+    el("toDetail").disabled = state.chips.length < 2;
+  }
+
+  /* the only chip needing extra input is the "could improve" note */
+  function renderExtras(list){
+    var box = el("chipExtras"); box.innerHTML = "";
+    list.forEach(function(c){
+      if(!c.needsText || state.chips.indexOf(c.id) === -1) return;
+      var wrap = document.createElement("div"); wrap.className = "field";
+      var lab = document.createElement("label"); lab.className = "lbl"; lab.textContent = c.prompt;
+      var inp = document.createElement("input");
+      inp.type = "text"; inp.maxLength = 140; inp.placeholder = "In your own words"; inp.value = state.improve;
+      inp.addEventListener("input", function(){ state.improve = inp.value; });
+      wrap.appendChild(lab); wrap.appendChild(inp); box.appendChild(wrap);
+    });
+  }
+
+  el("toDetail").addEventListener("click", function(){ show(3); });
+
+  el("toDraft").addEventListener("click", function(){
+    state.free = el("freeText").value.trim();
+    state.doc  = el("docText").value.trim();
+    state.sess = el("sessText").value.trim();
+    state.seed = 0;
+    el("draft").value = build();
+    el("confirm").checked = false;
+    el("copyBtn").disabled = true;
+    trReset();
+    updateWc();
+    show(4);
+  });
+
+  /* ---------- draft assembly ----------
+     Nothing enters the draft unless the patient selected it.
+     Order: opener -> what they picked -> their own details -> closer.
+  --------------------------------------- */
+  function build(){
+    var t = TREATMENTS.filter(function(x){ return x.id === state.treatment; })[0];
+    var tier = state.tier;
+    var defs = CHIPS;
+    var qualities = [], notes = [];
+
+    state.chips.forEach(function(id, idx){
+      var c = defs.filter(function(x){ return x.id === id; })[0];
+      if(!c) return;
+
+      if(c.needsText){
+        var txt = state.improve.trim();
+        if(!txt) return;                          // nothing typed -> nothing invented
+        notes.push("One thing that could be better: " + txt.replace(/[.\s]+$/, "") + ".");
+        return;
+      }
+
+      var l = pick(LINES[c.id], idx + 3);
+      if(l) qualities.push(l);
+    });
+
+    /* The three optional fields become ONE grammatical sentence, chosen
+       by which of them the patient actually filled in. Never concatenated
+       raw, never padded with a default when a field is blank. */
+    var dv = docName(state.doc);
+    var sv = sessionText(state.sess);
+    var fv = tidy(state.free);
+    var key = (dv ? "d" : "") + (sv ? "s" : "") + (fv ? "f" : "");
+    var personal = "";
+    if(key && PERSONAL[key]){
+      var set = PERSONAL[key];
+      var bank = (dv && longDoc(dv) && set.long) ? set.long : set.short;
+      personal = pick(bank, 5)
+        .replace(/\{d\}/g, dv)
+        .replace(/\{s\}/g, sv)
+        .replace(/\{f\}/g, fv);
+    }
+
+    var out = [pick(t.openers, 1)];
+    out = out.concat(qualities, notes);
+    if(personal) out.push(personal);
+    out.push(pick(CLOSERS[tier], 2));
+    var hasOpener = true, hasCloser = true;
+
+    /* Trim to a 3-5 line paragraph. What the patient selected is never
+       dropped - the generic closer goes first, then the opener. */
+    while(out.length > 5){
+      if(hasCloser){ out.pop(); hasCloser = false; }
+      else if(hasOpener){ out.shift(); hasOpener = false; }
+      else break;
+    }
+    return out.join(" ");
+  }
+
+  el("regen").addEventListener("click", function(){
+    state.seed++;
+    el("draft").value = build();
+    el("confirm").checked = false;
+    el("copyBtn").disabled = true;
+    trReset();
+    updateWc();
+  });
+
+  el("confirm").addEventListener("change", function(){
+    el("copyBtn").disabled = !this.checked || !englishText().trim();
+  });
+
+  el("draft").addEventListener("input", function(){
+    trReset();
+    updateWc();
+    el("copyBtn").disabled = !el("confirm").checked || !this.value.trim();
+  });
+
+  function updateWc(){
+    if(trLang !== "en"){ el("wc").textContent = TR_NAMES[trLang] + " · reading only"; return; }
+    var v = el("draft").value.trim();
+    var w = v ? v.split(/\s+/).length : 0;
+    el("wc").textContent = w + (w === 1 ? " word" : " words") + " · fully editable";
+  }
+
+  /* ---------- translation ----------
+     A comprehension view, swapped into the draft card itself.
+     `english` holds the patient’s own text while a translation is on
+     screen, so Copy and the confirmation checkbox always work off the
+     English draft, never off the translated view.
+  ----------------------------------- */
+  var TR_NAMES = { mr:"Marathi", hi:"Hindi" };
+  var trCache = new Map();
+  var trLang = "en", trBusy = false, english = "";
+
+  function trItems(){ return el("trMenu").children; }
+  function openMenu(open){
+    el("trMenu").hidden = !open;
+    el("seeTr").setAttribute("aria-expanded", open ? "true" : "false");
+    if(open){
+      el("trMsg").textContent = "";
+      /* flip above the trigger when there is no room below it */
+      var r = el("seeTr").getBoundingClientRect();
+      el("trMenu").classList.toggle("up", window.innerHeight - r.bottom < 180);
+    }
+  }
+  function markLang(lang){
+    Array.prototype.forEach.call(trItems(), function(b){
+      b.setAttribute("aria-checked", b.getAttribute("data-lang") === lang ? "true" : "false");
+    });
+  }
+
+  /* the draft changed, so every cached translation of it is stale */
+  function trReset(){
+    trCache.clear();
+    trLang = "en";
+    english = "";
+    markLang("en");
+    openMenu(false);
+    el("draft").readOnly = false;
+    el("seeTr").textContent = "See translation";
+    el("seeTr").disabled = false;
+    el("trMsg").textContent = "";
+  }
+
+  function englishText(){ return english || el("draft").value; }
+
+  function showEnglish(){
+    if(english){ el("draft").value = english; english = ""; }
+    trLang = "en";
+    markLang("en");
+    el("draft").readOnly = false;
+    el("seeTr").textContent = "See translation";
+    el("trMsg").textContent = "";
+    updateWc();
+  }
+
+  function showTranslated(text, lang){
+    if(!english) english = el("draft").value;
+    el("draft").value = text;
+    el("draft").readOnly = true;
+    trLang = lang;
+    markLang(lang);
+    el("seeTr").textContent = "See original";
+    updateWc();
+  }
+
+  function translate(lang){
+    if(trBusy) return;
+    if(lang === "en"){ showEnglish(); return; }
+
+    var text = englishText().trim();
+    if(!text) return;
+
+    var key = lang + "::" + text;
+    if(trCache.has(key)){ showTranslated(trCache.get(key), lang); return; }
+
+    /* shield the doctor’s name - machine translation transliterates
+       proper nouns into Devanagari and usually mangles them */
+    /* {1} is the one placeholder the translators tested leave intact;
+       XNAME1X and bracketed forms all came back transliterated */
+    var name = docToken(state.doc), tok = "{1}", payload = text, shielded = false;
+    if(name && text.split(name).length === 2){ payload = text.split(name).join(tok); shielded = true; }
+
+    trBusy = true;
+    el("seeTr").disabled = true;
+    el("seeTr").textContent = "Translating…";
+    el("trMsg").textContent = "";
+
+    fetch("/api/translate", {
+      method: "POST",
+      headers: { "Content-Type":"application/json" },
+      body: JSON.stringify({ text: payload, target: lang })
+    }).then(function(r){
+      if(!r.ok) throw new Error("upstream");
+      return r.json();
+    }).then(function(d){
+      var out = d && d.translation;
+      if(!out) throw new Error("empty");
+      /* the name should come back exactly once. If it did not, show the
+         translation anyway and say so - never block the view over one word */
+      var slot = /{s*1s*}/g;
+      var survived = shielded ? (out.match(slot) || []).length : 1;
+      if(shielded) out = out.replace(slot, name);
+      trCache.set(key, out);
+      trBusy = false;
+      el("seeTr").disabled = false;
+      showTranslated(out, lang);
+      el("trMsg").textContent = survived === 1 ? ""
+        : "The doctor’s name may not read correctly in this translation.";
+    })["catch"](function(){
+      trBusy = false;
+      el("seeTr").disabled = false;
+      el("seeTr").textContent = trLang === "en" ? "See translation" : "See original";
+      el("trMsg").textContent = "Could not load the translation just now. Your draft is untouched.";
+    });
+  }
+
+  el("seeTr").addEventListener("click", function(e){
+    e.stopPropagation();
+    if(trBusy) return;
+    /* while a translation is showing, the trigger goes straight back */
+    if(trLang !== "en"){ openMenu(false); showEnglish(); return; }
+    if(!el("draft").value.trim()) return;
+    openMenu(el("trMenu").hidden);
+  });
+
+  Array.prototype.forEach.call(trItems(), function(b){
+    b.addEventListener("click", function(e){
+      e.stopPropagation();
+      openMenu(false);
+      translate(b.getAttribute("data-lang"));
+    });
+  });
+
+  document.addEventListener("click", function(){ openMenu(false); });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && !el("trMenu").hidden){ openMenu(false); el("seeTr").focus(); }
+  });
+
+  /* ---------- copy ---------- */
+  function copyText(text, done){
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
+    } else fallback(text, done);
+  }
+  function fallback(text, done){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try { document.execCommand("copy"); } catch(e){}
+    document.body.removeChild(ta);
+    done();
+  }
+
+  el("copyBtn").addEventListener("click", function(){
+    var translated = trLang !== "en";
+    copyText(englishText(), function(){
+      el("copyNote").hidden = !translated;
+      show(5);
+    });
+  });
+
+  /* ---------- 1-3 stars: straight to the clinic ---------- */
+  el("sendWa").addEventListener("click", function(){
+    var v = el("ownDraft").value.trim();
+    if(!v){ el("ownDraft").focus(); return; }
+    var msg = "Feedback for IPMH Clinic (" + state.rating + "/5): " + v;
+    window.open("https://wa.me/" + CLINIC.phone.replace(/\D/g,"") + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+  });
+
+  /* ---------- boot ---------- */
+  el("logo").src = CLINIC.logo;
+  el("gmapsLink").href = CLINIC.reviewUrl;
+  el("callLink").href = "tel:" + CLINIC.phone;
+  el("callText").textContent = "Call " + CLINIC.phoneDisplay;
+  renderStars();
+  renderTreatments();
+})();
+</script>
+</body>
+</html>
