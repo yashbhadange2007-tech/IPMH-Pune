@@ -53,7 +53,7 @@ combos.forEach(function(c){
 });
 
 console.log("\n2. no 'Dr. Dr.'");
-["Dr. Payal","Dr Payal","doctor Payal","DR. Payal","Payal"].forEach(function(v){
+["Dr. Payal","Dr Payal","doctor Payal","DR. Payal","Dr. Dr.Payal","Doctor Dr. Payal","Dr Dr Payal","Dr.Payal","Payal"].forEach(function(v){
   check("doc='" + v + "'", function(){
     for(var i=0;i<10;i++){
       var out = build({doc:v, seed:i});
@@ -124,7 +124,7 @@ check("10 rewords", function(){
 console.log("\n7. improve note still works");
 check("could-improve chip", function(){
   var out = build({chips:["best_physio","improve_note"], improve:"the waiting area was noisy"});
-  assert(out.indexOf("One thing that could be better: the waiting area was noisy.") > -1, out);
+  assert(out.indexOf("One area I would improve is the waiting area was noisy.") > -1, out);
   sane(out, "improve");
 });
 check("improve chip with nothing typed invents nothing", function(){

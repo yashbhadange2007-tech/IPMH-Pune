@@ -188,14 +188,14 @@ const PERSONAL = {
   /* A · doctor + sessions + specific */
   dsf: {
     short: [
-      "Dr. {d} treated me for {s}, and one thing I would add: {f}.",
-      "I was under Dr. {d}'s care for {s}, and something I want to mention: {f}.",
-      "Dr. {d} looked after my treatment for {s}, and one thing worth mentioning: {f}."
+      "Dr. {d} treated me for {s}, and I also want to mention {f}.",
+      "I was under Dr. {d}'s care for {s}, and I also want to mention {f}.",
+      "Dr. {d} looked after my treatment for {s}, and I also want to mention {f}."
     ],
     long: [
-      "My treatment ran for {s}, and one thing I would add: {f}. I was seen by Dr. {d}.",
-      "I was treated for {s}, and something I want to mention: {f}. My treatment was with Dr. {d}.",
-      "One thing I would add: {f}. I was treated for {s} by Dr. {d}."
+      "My treatment ran for {s}, and I also want to mention {f}. I was seen by Dr. {d}.",
+      "I was treated for {s}, and I also want to mention {f}. My treatment was with Dr. {d}.",
+      "I also want to mention {f}. I was treated for {s} by Dr. {d}."
     ]
   },
   /* B · doctor + sessions */
@@ -214,22 +214,22 @@ const PERSONAL = {
   /* C · doctor + specific */
   df: {
     short: [
-      "Dr. {d} treated me, and one thing I would add: {f}.",
-      "I was treated by Dr. {d}, and something I want to mention: {f}.",
-      "My treatment was with Dr. {d}. One thing worth mentioning: {f}."
+      "Dr. {d} treated me, and I also want to mention {f}.",
+      "I was treated by Dr. {d}, and I also want to mention {f}.",
+      "My treatment was with Dr. {d}. I also want to mention {f}."
     ],
     long: [
-      "One thing I would add: {f}. I was treated by Dr. {d}.",
-      "Something I want to mention: {f}. My treatment was with Dr. {d}.",
-      "One thing worth mentioning: {f}. I was seen by Dr. {d}."
+      "I also want to mention {f}. I was treated by Dr. {d}.",
+      "I also want to mention {f}. My treatment was with Dr. {d}.",
+      "I also want to mention {f}. I was seen by Dr. {d}."
     ]
   },
   /* D · sessions + specific */
   sf: {
     short: [
-      "I was treated here for {s}, and one thing I would add: {f}.",
-      "My treatment ran for {s}, and something I want to mention: {f}.",
-      "I completed {s} here, and one thing worth mentioning: {f}."
+      "I was treated here for {s}, and I also want to mention {f}.",
+      "My treatment ran for {s}, and I also want to mention {f}.",
+      "I completed {s} here, and I also want to mention {f}."
     ]
   },
   /* E · doctor only */
@@ -256,9 +256,9 @@ const PERSONAL = {
   /* G · specific only */
   f: {
     short: [
-      "One thing I would add: {f}.",
-      "Something I want to mention: {f}.",
-      "One thing worth mentioning: {f}."
+      "I particularly want to mention {f}.",
+      "I also want to mention {f}.",
+      "I want to add that {f}."
     ]
   }
   /* H · nothing typed -> no entry, nothing emitted */

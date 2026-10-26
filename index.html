@@ -251,6 +251,7 @@
       <h1>What brought <em>you in?</em></h1>
       <p class="sub">Pick the treatment that best matches your visit.</p>
       <div class="chips" id="treatChips"></div>
+      <div id="customTreatment"></div>
       <button class="back" data-back="0">← Back</button>
     </section>
 
@@ -378,7 +379,7 @@
 (function(){
   "use strict";
 
-  var state = { rating:0, tier:0, treatment:null, chips:[], improve:"", free:"", doc:"", sess:"", seed:0, traits:[], name:"" };
+  var state = { rating:0, tier:0, treatment:null, customTreatment:"", chips:[], improve:"", free:"", doc:"", sess:"", seed:0, traits:[], name:"" };
   var el = function(id){ return document.getElementById(id); };
 
   /* pseudo-random pick that changes on every "Reword" */
@@ -390,8 +391,9 @@
 
   /* ---------- the patient's own words, cleaned but never rewritten ---------- */
   function tidy(v){ return (v || "").replace(/\s+/g," ").trim().replace(/[.,;:\s]+$/,""); }
-  /* "Dr. Payal" / "Doctor Payal" -> "Payal", so templates never print "Dr. Dr." */
-  function docName(v){ return tidy(v).replace(/^(dr\.?|doctor)\s+/i, ""); }
+  /* Strip every typed title prefix so templates add only one "Dr.".
+     Accept both "Dr. Payal" and compact forms such as "Dr.Payal". */
+  function docName(v){ return tidy(v).replace(/^(?:(?:dr|doctor)(?:\.\s*|\s+))+/i, "").trim(); }
   /* a value carrying a description, not just a name, needs a template that
      lets it run to the end of a sentence */
   function longDoc(v){ return v.indexOf(",") > -1 || v.split(" ").length > 4; }
@@ -429,7 +431,7 @@
   });
 
   function reset(){
-    state = { rating:0, tier:0, treatment:null, chips:[], improve:"", free:"", doc:"", sess:"", seed:0, traits:[], name:"" };
+    state = { rating:0, tier:0, treatment:null, customTreatment:"", chips:[], improve:"", free:"", doc:"", sess:"", seed:0, traits:[], name:"" };
     el("freeText").value = ""; el("docText").value = ""; el("sessText").value = ""; el("nameText").value = ""; el("draft").value = ""; el("ownDraft").value = "";
     el("confirm").checked = false; el("copyBtn").disabled = true;
     el("rateLabel").textContent = "";
@@ -474,6 +476,7 @@
   /* ---------- treatments ---------- */
   function renderTreatments(){
     var box = el("treatChips"); box.innerHTML = "";
+    el("customTreatment").innerHTML = "";
     TREATMENTS.forEach(function(t){
       var b = document.createElement("button");
       b.className = "chip" + (state.treatment === t.id ? " sel" : "");
@@ -487,6 +490,44 @@
       });
       box.appendChild(b);
     });
+
+    var other = document.createElement("button");
+    other.className = "chip" + (state.treatment === "other" ? " sel" : "");
+    other.type = "button";
+    other.textContent = "A different treatment";
+    other.setAttribute("aria-pressed", state.treatment === "other" ? "true" : "false");
+    other.addEventListener("click", function(){
+      state.treatment = "other";
+      renderTreatments();
+    });
+    box.appendChild(other);
+
+    if(state.treatment === "other"){
+      var wrap = document.createElement("div"); wrap.className = "field";
+      var lab = document.createElement("label");
+      lab.className = "lbl"; lab.htmlFor = "customTreatmentText";
+      lab.textContent = "What treatment or therapy did you receive?";
+      var input = document.createElement("input");
+      input.type = "text"; input.id = "customTreatmentText"; input.maxLength = 100;
+      input.placeholder = "Describe it in your own words";
+      input.value = state.customTreatment;
+      input.addEventListener("input", function(){
+        state.customTreatment = input.value;
+        proceed.disabled = !input.value.trim();
+      });
+      var proceed = document.createElement("button");
+      proceed.type = "button"; proceed.className = "btn primary";
+      proceed.textContent = "Continue"; proceed.disabled = !state.customTreatment.trim();
+      proceed.addEventListener("click", function(){
+        if(!state.customTreatment.trim()) return;
+        state.chips = []; state.improve = "";
+        renderExpChips();
+        el("chipTitle").textContent = TIER_HEADINGS[state.tier];
+        show(2);
+      });
+      wrap.appendChild(lab); wrap.appendChild(input); wrap.appendChild(proceed);
+      el("customTreatment").appendChild(wrap);
+    }
   }
 
   /* ---------- experience chips ---------- */
@@ -577,7 +618,7 @@
       if(c.needsText){
         var txt = state.improve.trim();
         if(!txt) return;                          // nothing typed -> nothing invented
-        notes.push("One thing that could be better: " + txt.replace(/[.\s]+$/, "") + ".");
+        notes.push("One area I would improve is " + txt.replace(/[.\s]+$/, "") + ".");
         return;
       }
 
@@ -620,7 +661,11 @@
     }
     if(standalone.length) traitText = (traitText ? traitText + " " : "") + standalone.join(" ");
 
-    var out = [pick(t.openers, 1)];
+    var opener = t ? pick(t.openers, 1)
+      : state.treatment === "other" && tidy(state.customTreatment)
+        ? "I came to IPMH Clinic for " + tidy(state.customTreatment) + "."
+        : "";
+    var out = opener ? [opener] : [];
     out = out.concat(qualities, notes);
     if(personal) out.push(personal);
     if(traitText) out.push(traitText);
