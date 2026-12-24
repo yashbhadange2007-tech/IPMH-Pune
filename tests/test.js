@@ -80,7 +80,7 @@ check("problem and treatment appear in the opening", function(){
     seed:2
   });
   assert(/lower back pain that made sitting difficult/i.test(out), out);
-  assert(/treatment included low back pain/i.test(out), out);
+  assert(/I received low back pain treatment/i.test(out), out);
   sane(out, "problem-opening");
 });
 
