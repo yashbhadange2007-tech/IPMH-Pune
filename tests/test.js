@@ -71,6 +71,19 @@ check("treatment/problem opener survives a full review", function(){
   sane(out, "treatment-context");
 });
 
+console.log("\n1c. patient problem is included naturally");
+check("problem and treatment appear in the opening", function(){
+  var out = build({
+    treatment:"low-back-pain",
+    problem:"lower back pain that made sitting difficult",
+    chips:["physio_effective","posture"],
+    seed:2
+  });
+  assert(/lower back pain that made sitting difficult/i.test(out), out);
+  assert(/treatment included low back pain/i.test(out), out);
+  sane(out, "problem-opening");
+});
+
 console.log("\n2. no 'Dr. Dr.'");
 ["Dr. Payal","Dr Payal","doctor Payal","DR. Payal","Dr. Dr.Payal","Doctor Dr. Payal","Dr Dr Payal","Dr.Payal","Payal"].forEach(function(v){
   check("doc='" + v + "'", function(){
