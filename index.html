@@ -672,7 +672,7 @@
       : tidy(state.customTreatment).toLowerCase();
     var opener = problemText
       ? "I visited IPMH Clinic because of " + problemText + "."
-        + (treatmentName ? " My treatment included " + treatmentName + "." : "")
+        + (treatmentName ? " I received " + treatmentName + " treatment." : "")
       : t ? pick(t.openers, 1)
       : state.treatment === "other" && tidy(state.customTreatment)
         ? "I came to IPMH Clinic for " + tidy(state.customTreatment) + "."
