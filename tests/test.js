@@ -80,7 +80,8 @@ check("problem and treatment appear in the opening", function(){
     seed:2
   });
   assert(/lower back pain that made sitting difficult/i.test(out), out);
-  assert(/I received low back pain treatment/i.test(out), out);
+  assert(/I visited IPMH Clinic because I was experiencing lower back pain that made sitting difficult/i.test(out), out);
+  assert(!/low back pain treatment treatment/i.test(out), out);
   sane(out, "problem-opening");
 });
 
