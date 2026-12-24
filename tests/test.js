@@ -52,6 +52,25 @@ combos.forEach(function(c){
   });
 });
 
+console.log("\n1b. treatment context is never trimmed away");
+check("treatment/problem opener survives a full review", function(){
+  var out = build({
+    name:"Yash Bhadange",
+    treatment:"osteopathy",
+    chips:["osteo_helpful","physio_effective","chiro_mobility","posture"],
+    doc:"Payal Chavan",
+    sess:"7 sessions over 3 weeks",
+    free:"home exercises helped a lot",
+    traits:["caring","flexible"],
+    seed:4
+  });
+  assert(/osteopathy at IPMH Clinic/i.test(out), "treatment context missing -> " + out);
+  assert(/Yash Bhadange/.test(out), "patient name missing -> " + out);
+  assert(/7 sessions over 3 weeks/.test(out), "session details missing -> " + out);
+  assert(/home exercises helped a lot/.test(out), "patient detail missing -> " + out);
+  sane(out, "treatment-context");
+});
+
 console.log("\n2. no 'Dr. Dr.'");
 ["Dr. Payal","Dr Payal","doctor Payal","DR. Payal","Dr. Dr.Payal","Doctor Dr. Payal","Dr Dr Payal","Dr.Payal","Payal"].forEach(function(v){
   check("doc='" + v + "'", function(){
@@ -104,7 +123,7 @@ check("4 chips survive assembly", function(){
   }
 });
 function LINESOF(id){
-  var data = require("fs").readFileSync("D:/Yash/websites/IMPH Clinic/data.js","utf8");
+  var data = require("fs").readFileSync(require("path").join(__dirname, "..", "data.js"), "utf8");
   var fn = new Function(data + "; return LINES;");
   return fn()[id];
 }
