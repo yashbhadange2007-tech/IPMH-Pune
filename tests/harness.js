@@ -1,7 +1,7 @@
 /* Loads the REAL inline script out of index.html (no copy, no drift)
    against a minimal DOM stub, and hands back build() + state. */
 var fs = require("fs"), path = require("path");
-var ROOT = "D:/Yash/websites/IMPH Clinic";
+var ROOT = path.resolve(__dirname, "..");
 
 function node(){
   var n = {
