@@ -665,24 +665,19 @@
       : state.treatment === "other" && tidy(state.customTreatment)
         ? "I came to IPMH Clinic for " + tidy(state.customTreatment) + "."
         : "";
+    /* Keep the treatment/problem opener first. It is the context that
+       makes the rest of the review understandable. The old 3-5 sentence
+       cap could remove this opener whenever the patient selected several
+       experiences and optional details — leaving praise with no mention
+       of why they visited or what treatment they received. Do not silently
+       discard patient-selected details to hit an arbitrary length limit. */
     var out = opener ? [opener] : [];
     out = out.concat(qualities, notes);
     if(personal) out.push(personal);
     if(traitText) out.push(traitText);
     out.push(pick(CLOSERS[tier], 2));
-    var hasOpener = true, hasCloser = true;
 
-    /* Trim to a 3-5 line paragraph. What the patient selected is never
-       dropped - the generic closer goes first, then the opener. The
-       signature is added after trimming so it can never be the thing
-       that gets cut. */
     var signature = patientName();
-    var cap = signature ? 4 : 5;
-    while(out.length > cap){
-      if(hasCloser){ out.pop(); hasCloser = false; }
-      else if(hasOpener){ out.shift(); hasOpener = false; }
-      else break;
-    }
     if(signature) out.unshift("My name is " + signature + ".");
     return out.join(" ");
   }
