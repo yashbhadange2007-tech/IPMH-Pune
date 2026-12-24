@@ -668,11 +668,14 @@
     if(standalone.length) traitText = (traitText ? traitText + " " : "") + standalone.join(" ");
 
     var problemText = tidy(state.problem);
-    var treatmentName = t ? t.label.replace(/\\s+Treatment$/i, "").toLowerCase()
-      : tidy(state.customTreatment).toLowerCase();
+    /* When the patient supplies their own problem, use that as the
+       opening context. The treatment picker contains condition labels
+       (e.g. "Neck Pain Treatment"), not necessarily the therapy they
+       received. Appending those labels as a treatment sentence caused
+       awkward repetition and could contradict the patient's own words.
+       Actual therapies are described by the experience chips below. */
     var opener = problemText
-      ? "I visited IPMH Clinic because of " + problemText + "."
-        + (treatmentName ? " I received " + treatmentName + " treatment." : "")
+      ? "I visited IPMH Clinic because I was experiencing " + problemText + "."
       : t ? pick(t.openers, 1)
       : state.treatment === "other" && tidy(state.customTreatment)
         ? "I came to IPMH Clinic for " + tidy(state.customTreatment) + "."
