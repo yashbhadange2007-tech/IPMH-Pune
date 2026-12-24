@@ -277,6 +277,11 @@
         <input type="text" id="nameText" maxlength="60" autocomplete="name" placeholder="The name you want on the review">
       </div>
       <div class="field">
+        <label class="lbl" for="problemText">What pain, injury or problem were you seeking help for?</label>
+        <input type="text" id="problemText" maxlength="140" placeholder="e.g. lower back pain, knee stiffness after running">
+        <p class="hint">A few words are enough. Only include what you are comfortable sharing.</p>
+      </div>
+      <div class="field">
         <label class="lbl" for="sessText">How many sessions or days of treatment?</label>
         <input type="text" id="sessText" maxlength="80" placeholder="e.g. 8 sessions over 3 weeks">
       </div>
@@ -379,7 +384,7 @@
 (function(){
   "use strict";
 
-  var state = { rating:0, tier:0, treatment:null, customTreatment:"", chips:[], improve:"", free:"", doc:"", sess:"", seed:0, traits:[], name:"" };
+  var state = { rating:0, tier:0, treatment:null, customTreatment:"", problem:"", chips:[], improve:"", free:"", doc:"", sess:"", seed:0, traits:[], name:"" };
   var el = function(id){ return document.getElementById(id); };
 
   /* pseudo-random pick that changes on every "Reword" */
@@ -432,7 +437,7 @@
 
   function reset(){
     state = { rating:0, tier:0, treatment:null, customTreatment:"", chips:[], improve:"", free:"", doc:"", sess:"", seed:0, traits:[], name:"" };
-    el("freeText").value = ""; el("docText").value = ""; el("sessText").value = ""; el("nameText").value = ""; el("draft").value = ""; el("ownDraft").value = "";
+    el("freeText").value = ""; el("docText").value = ""; el("sessText").value = ""; el("problemText").value = ""; el("nameText").value = ""; el("draft").value = ""; el("ownDraft").value = "";
     el("confirm").checked = false; el("copyBtn").disabled = true;
     el("rateLabel").textContent = "";
     trReset();
@@ -591,6 +596,7 @@
     state.free = el("freeText").value.trim();
     state.doc  = el("docText").value.trim();
     state.sess = el("sessText").value.trim();
+    state.problem = el("problemText").value.trim();
     state.name = el("nameText").value.trim();
     state.seed = 0;
     el("draft").value = build();
@@ -661,7 +667,13 @@
     }
     if(standalone.length) traitText = (traitText ? traitText + " " : "") + standalone.join(" ");
 
-    var opener = t ? pick(t.openers, 1)
+    var problemText = tidy(state.problem);
+    var treatmentName = t ? t.label.replace(/\\s+Treatment$/i, "").toLowerCase()
+      : tidy(state.customTreatment).toLowerCase();
+    var opener = problemText
+      ? "I visited IPMH Clinic because of " + problemText + "."
+        + (treatmentName ? " My treatment included " + treatmentName + "." : "")
+      : t ? pick(t.openers, 1)
       : state.treatment === "other" && tidy(state.customTreatment)
         ? "I came to IPMH Clinic for " + tidy(state.customTreatment) + "."
         : "";
